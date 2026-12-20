@@ -1,5 +1,5 @@
 /* WarehouseIQ Service Worker — cache-first for data & photos */
-const CACHE = 'wiq-v163';
+const CACHE = 'wiq-v164';
 const PRECACHE = ['/data/products.json'];
 
 self.addEventListener('install', ev => {
