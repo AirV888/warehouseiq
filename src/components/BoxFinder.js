@@ -1,10 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { PinGate, FindBox } from './BoxFind';
 import { CheckIn, Move, TakePieces, CheckOut, History } from './BoxActions';
-import { newState, listInside } from './boxStore';
 
-// BoxFinder, in testing. The box list comes from /data/boxfinder.json (made by load_box_list.py).
-// Moves are saved on this phone only, until the shared database is connected.
+// BoxFinder, in testing. The box list and its saved moves come from hooks/useBoxList.js.
 // These PINs keep staff out during testing. They are not real security; real ones will live in the database.
 const TEST_STAFF = {
   1111: { name: 'Air', admin: true },
@@ -13,28 +11,10 @@ const TEST_STAFF = {
 };
 const checkPin = async (pin) => TEST_STAFF[pin] || null;
 
-const KEY = 'bf_test_state';
-const load = (version) => {
-  try { const x = JSON.parse(localStorage.getItem(KEY)); return x && x.version === version ? x.state : null; } catch { return null; }
-};
-const save = (version, state) => { try { localStorage.setItem(KEY, JSON.stringify({ version, state })); } catch { /* still works until the app is closed */ } };
-
 const VIEWS = { checkin: CheckIn, move: Move, take: TakePieces, checkout: CheckOut, history: History };
 
-export default function BoxFinder({ mode, onBack, products, staff, setStaff }) {
-  const [list, setList] = useState(null);
-  const [state, setRaw] = useState(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    fetch('/data/boxfinder.json')
-      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then((data) => { setList(data); setRaw(load(data.version) || newState(data.boxes, data.racks)); })
-      .catch(() => setFailed(true));
-  }, []);
-
-  const setState = (next) => { setRaw(next); save(list.version, next); };
-  const inside = useMemo(() => (state ? listInside(state) : []), [state]);
+export default function BoxFinder({ mode, onBack, products, boxList, staff, setStaff }) {
+  const { state, setState, reset, inside, failed, asAt } = boxList;
   const gone = useMemo(() => Object.fromEntries(
     Object.values(state?.boxes || {}).filter((x) => x.st === 'Out').map((x) => [x.b, x.to])
   ), [state]);
@@ -45,9 +25,9 @@ export default function BoxFinder({ mode, onBack, products, staff, setStaff }) {
   if (staff && failed) screen = <Message onBack={onBack} text="The box list didn't load. Check your connection, then go back and try again." />;
   else if (staff && !state) screen = <Message onBack={onBack} text="Loading boxes…" />;
   else if (staff && mode === 'find') {
-    screen = <FindBox boxes={inside} gone={gone} listNote={`${inside.length.toLocaleString('en-AU')} audited boxes. List loaded ${list.asAt}.`} {...common} />;
+    screen = <FindBox boxes={inside} gone={gone} listNote={`${inside.length.toLocaleString('en-AU')} audited boxes. List loaded ${asAt}.`} {...common} />;
   } else if (staff) {
-    screen = <View state={state} setState={setState} onReset={() => setState(newState(list.boxes, list.racks))} {...common} />;
+    screen = <View state={state} setState={setState} onReset={reset} {...common} />;
   }
 
   return (

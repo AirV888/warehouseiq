@@ -71,3 +71,19 @@
 .bf-app { padding-top: max(12px, env(safe-area-inset-top)); }
 .bf-app .result-screen { padding-top: 14px; }
 .bf-app .bf-test { margin: 0; }
+
+/* Boxes on the part screen (view only) */
+.pb-section { border-top: 1px solid var(--border); padding: 16px 20px 8px; }
+.pb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.pb-title { padding: 0; }
+.pb-total { font-weight: 700; font-size: 0.95rem; }
+.pb-none { padding: 8px 0 12px; color: #A9BBCB; font-size: 0.92rem; }
+.pb-list { list-style: none; margin-top: 6px; }
+.pb-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--border); }
+.pb-list .pb-row:first-child { border-top: 0; }
+.pb-rack { flex: none; min-width: 78px; font-family: 'Courier New', Courier, monospace; font-size: 1.2rem; font-weight: 900; color: #10B981; }
+.pb-info { flex: 1; min-width: 0; }
+.pb-info strong { display: block; }
+.pb-code { display: block; font-size: 0.85rem; color: #A9BBCB; overflow-wrap: anywhere; }
+.pb-qty { flex: none; font-size: 1.25rem; font-weight: 800; }
+.pb-qty small { font-size: 0.8rem; font-weight: 500; color: #A9BBCB; }

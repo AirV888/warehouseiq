@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import SalesChart from './SalesChart';
+import PartBoxes from './PartBoxes';
 
 function getStockStatus(currentStock, avg12MthSales) {
   if (currentStock === 0) return 'out';
@@ -18,7 +19,7 @@ const PLACEHOLDER = (
   </div>
 );
 
-export default function ResultCard({ product, query, notFound, onBack, stockAsAt, bagSize }) {
+export default function ResultCard({ product, query, notFound, onBack, stockAsAt, bagSize, boxList }) {
   const [imgError, setImgError] = useState(false);
 
   if (notFound) {
@@ -159,6 +160,9 @@ export default function ResultCard({ product, query, notFound, onBack, stockAsAt
               <SalesChart data={product.sales} />
             </div>
           )}
+
+          {/* Where this part's boxes are (view only) */}
+          <PartBoxes part={product.PartID_upper} boxList={boxList} />
         </div>
       </div>
     </div>

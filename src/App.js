@@ -6,6 +6,7 @@ import BarcodeModal from './components/BarcodeModal';
 import BinLookup from './components/BinLookup';
 import BoxFinder, { BoxIcon } from './components/BoxFinder';
 import useProducts from './hooks/useProducts';
+import useBoxList from './hooks/useBoxList';
 import './App.css';
 import './BoxFinder.css';
 
@@ -22,6 +23,7 @@ function saveRecent(list) {
 
 export default function App() {
   const { products, stockAsAt, bagSizes, loading, error: loadError } = useProducts();
+  const boxList = useBoxList();
   const [query, setQuery] = useState('');
   const [result, setResult] = useState(null);
   const [notFound, setNotFound] = useState(false);
@@ -105,6 +107,7 @@ export default function App() {
         <BoxFinder
           mode={boxMode}
           products={products}
+          boxList={boxList}
           staff={boxStaff}
           setStaff={setBoxStaff}
           onBack={() => { setBoxMode(null); window.scrollTo(0, 0); }}
@@ -119,6 +122,7 @@ export default function App() {
           onBack={handleBack}
           stockAsAt={stockAsAt}
           bagSize={result ? bagSizes[result.PartID_upper] : null}
+          boxList={boxList}
         />
       ) : (
         <div className="home">
