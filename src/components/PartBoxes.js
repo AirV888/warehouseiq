@@ -5,7 +5,7 @@ import { BoxIcon } from './BoxFinder';
 // Where a part's boxes are, shown at the bottom of the part screen. The list is view only;
 // the buttons under it open a BoxFinder action for this part.
 
-const ACTIONS = [['take', 'TAKE PIECES'], ['move', 'MOVE'], ['checkout', 'CHECK OUT']];
+const ACTIONS = [['checkout', 'CHECK OUT'], ['move', 'MOVE'], ['take', 'TAKE PIECES']];
 
 export default function PartBoxes({ part, boxList, onAction }) {
   const rows = useMemo(() => boxList.inside
