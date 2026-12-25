@@ -1,0 +1,73 @@
+/* BoxFinder: additions to App.css */
+.box-tiles--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.box-tile--take svg { color: #C4B5FD; }
+.box-history { margin-top: 10px; }
+.bf-test { margin: 12px 0 -4px; padding: 6px 12px; background: rgba(245,158,11,0.14); border-radius: 8px; color: #FCD34D; font-size: 0.88rem; font-weight: 600; text-align: center; }
+.bf-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.bf-user { height: 48px; padding: 0 14px; background: var(--raised); border: 1.5px solid var(--border); border-radius: 10px; color: var(--text); font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.bf-pin { flex: none; width: 100%; text-align: center; font-size: 1.8rem; letter-spacing: 14px; }
+.bf-error { color: #FCA5A5; font-weight: 600; }
+.bf-app .search-btn:disabled { opacity: 0.45; cursor: default; }
+.bf-keys { font-size: 13px; font-weight: 700; }
+.bf-sug { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--border); color: var(--text); text-align: left; font: inherit; }
+.bf-results { margin-top: 24px; }
+.bf-part { padding: 0; overflow-wrap: anywhere; }
+.bf-desc { font-size: 1.05rem; }
+.bf-total { margin: 10px 0 14px; padding: 12px 14px; background: var(--raised); border-radius: 10px; }
+.bf-row { width: 100%; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.bf-row:active, .bf-line:active { border-color: var(--muted); }
+.bf-row .bin-run-bin { min-width: 84px; font-size: 1.3rem; }
+.bf-pallet { display: block; font-weight: 700; }
+.bf-code { display: block; font-family: 'Courier New', Courier, monospace; font-size: 0.85rem; color: #A9BBCB; overflow-wrap: anywhere; }
+.bf-pcs { font-size: 0.8rem; color: #A9BBCB; }
+.bf-tag { display: inline-block; margin: 5px 6px 0 0; padding: 1px 9px; border-radius: 999px; background: rgba(96,165,250,0.18); color: #BFDBFE; font-size: 0.8rem; font-weight: 600; }
+.bf-tag--warn { background: rgba(245,158,11,0.16); color: #FCD34D; }
+.bf-label { font-size: 0.85rem; font-weight: 600; color: #A9BBCB; }
+.bf-contents { padding: 16px 20px 20px; }
+.bf-mixed { margin-top: 10px; font-weight: 700; color: #BFDBFE; }
+.bf-line { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.bf-line .bin-run-pid { display: block; }
+.bf-linedesc { display: block; font-size: 0.88rem; color: #A9BBCB; }
+.bf-none { margin-top: 0; padding: 32px 20px; }
+.bf-noneid { margin-bottom: 12px; font-family: 'Courier New', Courier, monospace; font-size: 1.1rem; overflow-wrap: anywhere; }
+.bf-app button:focus-visible, .bf-app input:focus-visible { outline: 3px solid #60A5FA; outline-offset: 2px; }
+
+/* Check In, Move, Take Pieces, Check Out, History */
+.bf-full { display: block; flex: none; width: 100%; margin-top: 14px; }
+.bf-field { margin-top: 18px; }
+.bf-field label { display: block; font-weight: 700; }
+.bf-field .bf-full { margin-top: 6px; }
+.bf-hint { color: #A9BBCB; font-size: 0.92rem; margin-top: 4px; }
+.bf-options { list-style: none; margin-top: 6px; border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; }
+.bf-options li + li { border-top: 1px solid var(--border); }
+.bf-options button { display: flex; gap: 12px; justify-content: space-between; align-items: center; width: 100%; min-height: 52px; padding: 8px 14px; background: var(--raised); border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.bf-options strong { flex: none; }
+.bf-options span { color: #A9BBCB; font-size: 0.88rem; text-align: right; }
+.bf-chosen { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; padding: 12px 14px; background: var(--raised); border-radius: 10px; }
+.bf-chosen small { display: block; color: #A9BBCB; font-size: 0.85rem; }
+.bf-chosen .back-btn { margin: 0; flex: none; color: var(--text); }
+.bf-panel { margin-top: 14px; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.bf-choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; margin: 8px 0 14px; }
+.bf-choice button { min-height: 52px; padding: 6px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+.bf-choice button[aria-pressed='true'] { background: #F0F4F8; border-color: #F0F4F8; color: #0D1B2A; }
+.bf-list { list-style: none; margin: 18px 0; }
+.bf-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.bf-list small { display: block; color: #A9BBCB; font-size: 0.88rem; }
+.bf-list .bin-build-remove { width: 44px; height: 44px; color: var(--text); }
+.bf-band { margin: 18px 0 4px; padding: 16px; border-radius: 12px; text-align: center; color: #0D1B2A; }
+.bf-band strong { display: block; font-size: 1.9rem; line-height: 1.15; }
+.bf-band--amber { background: #F59E0B; }
+.bf-band--blue { background: #7DB4FB; }
+.bf-alert { margin-top: 14px; padding: 12px 14px; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.5); border-radius: 10px; color: #FECACA; font-weight: 600; }
+.bf-ok { margin-bottom: 14px; padding: 12px 14px; background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.5); border-radius: 10px; color: #A7F3D0; font-weight: 600; }
+.bf-check { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 10px; font-weight: 600; }
+.bf-check input { width: 24px; height: 24px; accent-color: #990000; }
+.bf-same { margin-top: 8px; }
+.bf-line:disabled { opacity: 0.5; cursor: default; }
+
+/* Full box barcodes need to fit beside the ABC and SCAN buttons. 16px stops iPhones zooming in. */
+.bf-app .search-input { font-size: 16px; letter-spacing: 0; padding: 0 10px; }
+.bf-app .search-input.bf-pin { font-size: 1.8rem; letter-spacing: 14px; }
+.bf-app { padding-top: max(12px, env(safe-area-inset-top)); }
+.bf-app .result-screen { padding-top: 14px; }
+.bf-app .bf-test { margin: 0; }

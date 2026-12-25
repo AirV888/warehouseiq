@@ -1,73 +1,69 @@
-import React from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { PinGate, FindBox } from './BoxFind';
+import { CheckIn, Move, TakePieces, CheckOut, History } from './BoxActions';
+import { newState, listInside } from './boxStore';
 
-// BoxFinder — Warehouse 2 box locator with Check In / Check Out.
-// Front-page entry points are live; each opens a Coming Soon screen
-// until BoxFinder launches.
-
-const MODES = {
-  find: {
-    title: 'FIND A BOX',
-    sub: 'Scan or type a box barcode or Part ID to see its pallet and rack.',
-    steps: [
-      'Scan the box barcode, or type a Part ID',
-      'See the pallet number and rack address',
-      'Walk to the rack and pull the box',
-    ],
-  },
-  checkin: {
-    title: 'CHECK IN',
-    sub: 'Put a box onto a pallet in Warehouse 2 or 3.',
-    steps: [
-      'Scan the box barcode',
-      'Scan the pallet barcode',
-      'Confirm — the rack address comes from the pallet',
-    ],
-  },
-  move: {
-    title: 'MOVE',
-    sub: 'Shift boxes or a whole pallet within W2 or W3.',
-    steps: [
-      'Choose a box or a whole pallet',
-      'Scan it, then scan where it is going',
-      'Confirm — the old spot stays in the log',
-    ],
-  },
-  checkout: {
-    title: 'CHECK OUT',
-    sub: 'A whole box is leaving Warehouse 2 or 3.',
-    steps: [
-      'Scan the box barcode',
-      'Choose where it is going (e.g. Warehouse 1)',
-      'Confirm — the box is logged out with your name and the time',
-    ],
-  },
+// BoxFinder, in testing. The box list comes from /data/boxfinder.json (made by load_box_list.py).
+// Moves are saved on this phone only, until the shared database is connected.
+// These PINs keep staff out during testing. They are not real security; real ones will live in the database.
+const TEST_STAFF = {
+  1111: { name: 'Air', admin: true },
+  2222: { name: 'Vannaret', admin: true },
+  3333: { name: 'Test staff', admin: false },
 };
+const checkPin = async (pin) => TEST_STAFF[pin] || null;
 
-export default function BoxFinder({ mode, onBack }) {
-  const m = MODES[mode] || MODES.find;
+const KEY = 'bf_test_state';
+const load = (version) => {
+  try { const x = JSON.parse(localStorage.getItem(KEY)); return x && x.version === version ? x.state : null; } catch { return null; }
+};
+const save = (version, state) => { try { localStorage.setItem(KEY, JSON.stringify({ version, state })); } catch { /* still works until the app is closed */ } };
+
+const VIEWS = { checkin: CheckIn, move: Move, take: TakePieces, checkout: CheckOut, history: History };
+
+export default function BoxFinder({ mode, onBack, products, staff, setStaff }) {
+  const [list, setList] = useState(null);
+  const [state, setRaw] = useState(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    fetch('/data/boxfinder.json')
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then((data) => { setList(data); setRaw(load(data.version) || newState(data.boxes, data.racks)); })
+      .catch(() => setFailed(true));
+  }, []);
+
+  const setState = (next) => { setRaw(next); save(list.version, next); };
+  const inside = useMemo(() => (state ? listInside(state) : []), [state]);
+  const gone = useMemo(() => Object.fromEntries(
+    Object.values(state?.boxes || {}).filter((x) => x.st === 'Out').map((x) => [x.b, x.to])
+  ), [state]);
+
+  const common = { staff, products, onBack, onLock: () => setStaff(null) };
+  const View = VIEWS[mode];
+  let screen = null;
+  if (staff && failed) screen = <Message onBack={onBack} text="The box list didn't load. Check your connection, then go back and try again." />;
+  else if (staff && !state) screen = <Message onBack={onBack} text="Loading boxes…" />;
+  else if (staff && mode === 'find') {
+    screen = <FindBox boxes={inside} gone={gone} listNote={`${inside.length.toLocaleString('en-AU')} audited boxes. List loaded ${list.asAt}.`} {...common} />;
+  } else if (staff) {
+    screen = <View state={state} setState={setState} onReset={() => setState(newState(list.boxes, list.racks))} {...common} />;
+  }
 
   return (
-    <div className="result-screen">
-      <button className="back-btn" onClick={onBack} aria-label="Go back">
-        <BackArrow /> Back
-      </button>
-
-      <div className="bin-run-header">
-        <p className="box-eyebrow">BOX FINDER · WAREHOUSE 2 &amp; 3</p>
-        <h2 className="bin-run-title">{m.title}</h2>
-        <p className="bin-run-sub">{m.sub}</p>
-      </div>
-
-      <div className="box-coming">
-        <div className="box-coming-icon">
-          <BoxIcon kind={mode} />
-        </div>
-        <p className="box-coming-title">COMING SOON</p>
-        <p className="box-coming-sub">Launching in 2027</p>
-      </div>
+    <div className="bf-app">
+      <PinGate checkPin={checkPin} staff={staff} setStaff={setStaff} onBack={onBack}
+        hint="BoxFinder is being tested and isn't open to the team yet.">
+        <p className="bf-test">TEST MODE. Saved on this phone only.</p>
+        {screen}
+      </PinGate>
     </div>
   );
 }
+
+const Message = ({ text, onBack }) => (
+  <div className="result-screen"><button className="back-btn" onClick={onBack}>Back</button><p>{text}</p></div>
+);
 
 export function BoxIcon({ kind }) {
   const common = {
@@ -102,20 +98,19 @@ export function BoxIcon({ kind }) {
       </svg>
     );
   }
+  if (kind === 'take') {
+    return (
+      <svg {...common}>
+        <path d="M21 8l-9-5-9 5v8l9 5 9-5z" />
+        <line x1="9" y1="12" x2="15" y2="12" />
+      </svg>
+    );
+  }
   return (
     <svg {...common}>
       <path d="M21 8l-9-5-9 5v8l9 5 9-5z" />
       <circle cx="12" cy="12" r="3" />
       <line x1="14.2" y1="14.2" x2="16.5" y2="16.5" />
-    </svg>
-  );
-}
-
-function BackArrow() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: 6, verticalAlign: 'middle' }}>
-      <line x1="19" y1="12" x2="5" y2="12" />
-      <polyline points="12 19 5 12 12 5" />
     </svg>
   );
 }

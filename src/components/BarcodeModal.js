@@ -1,7 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
 
-export default function BarcodeModal({ onDetect, onClose }) {
+export default function BarcodeModal({ onDetect, onClose, hint = 'Point your camera at a product barcode' }) {
+  const [failed, setFailed] = useState(false);
   const scannerRef = useRef(null);
   const activeRef = useRef(true);
   const onDetectRef = useRef(onDetect);
@@ -24,11 +25,12 @@ export default function BarcodeModal({ onDetect, onClose }) {
         },
         () => {}
       )
-      .catch((err) => console.warn('Camera start error:', err));
+      .catch((err) => { console.warn('Camera start error:', err); setFailed(true); });
 
     return () => {
       activeRef.current = false;
-      scanner.stop().catch(() => {});
+      // stop() throws straight away if the camera never started
+      try { scanner.stop().catch(() => {}); } catch { /* nothing to stop */ }
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -49,7 +51,7 @@ export default function BarcodeModal({ onDetect, onClose }) {
           </button>
         </div>
         <div id="wiq-barcode-reader" className="scanner-container" />
-        <p className="scan-hint">Point your camera at a product barcode</p>
+        <p className="scan-hint">{failed ? "The camera didn't start. Check this site is allowed to use it, or type the barcode instead." : hint}</p>
       </div>
     </div>
   );

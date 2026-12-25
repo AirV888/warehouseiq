@@ -7,6 +7,7 @@ import BinLookup from './components/BinLookup';
 import BoxFinder, { BoxIcon } from './components/BoxFinder';
 import useProducts from './hooks/useProducts';
 import './App.css';
+import './BoxFinder.css';
 
 const MAX_RECENT = 8;
 
@@ -26,7 +27,8 @@ export default function App() {
   const [notFound, setNotFound] = useState(false);
   const [scanMode, setScanMode] = useState(false);
   const [binMode, setBinMode] = useState(false);
-  const [boxMode, setBoxMode] = useState(null); // null | 'find' | 'checkin' | 'move' | 'checkout'
+  const [boxMode, setBoxMode] = useState(null); // null | 'find' | 'checkin' | 'move' | 'take' | 'checkout' | 'history'
+  const [boxStaff, setBoxStaff] = useState(null); // who has unlocked BoxFinder with their PIN
   const [recent, setRecent] = useState(getRecent);
 
   const addRecent = useCallback((partIdUpper) => {
@@ -100,7 +102,13 @@ export default function App() {
       )}
 
       {boxMode ? (
-        <BoxFinder mode={boxMode} onBack={() => setBoxMode(null)} />
+        <BoxFinder
+          mode={boxMode}
+          products={products}
+          staff={boxStaff}
+          setStaff={setBoxStaff}
+          onBack={() => { setBoxMode(null); window.scrollTo(0, 0); }}
+        />
       ) : binMode ? (
         <BinLookup products={products} onBack={() => setBinMode(false)} />
       ) : (result || notFound) ? (
@@ -142,12 +150,12 @@ export default function App() {
             <section className="box-section" aria-label="Box Finder">
               <div className="box-section-head">
                 <span className="box-section-title">BOX FINDER</span>
-                <span className="box-section-tag">WAREHOUSE 2 &amp; 3</span>
+                <span className="box-section-tag">TESTING</span>
               </div>
               <button className="box-find-btn" onClick={() => setBoxMode('find')}>
                 <BoxIcon kind="find" /> FIND A BOX
               </button>
-              <div className="box-tiles">
+              <div className="box-tiles box-tiles--four">
                 <button className="box-tile box-tile--in" onClick={() => setBoxMode('checkin')}>
                   <BoxIcon kind="checkin" />
                   <span>CHECK IN</span>
@@ -156,11 +164,16 @@ export default function App() {
                   <BoxIcon kind="move" />
                   <span>MOVE</span>
                 </button>
+                <button className="box-tile box-tile--take" onClick={() => setBoxMode('take')}>
+                  <BoxIcon kind="take" />
+                  <span>TAKE PIECES</span>
+                </button>
                 <button className="box-tile box-tile--out" onClick={() => setBoxMode('checkout')}>
                   <BoxIcon kind="checkout" />
                   <span>CHECK OUT</span>
                 </button>
               </div>
+              <button className="bin-run-open box-history" onClick={() => setBoxMode('history')}>HISTORY</button>
             </section>
 
             <RecentChips items={recent} onSelect={search} />
