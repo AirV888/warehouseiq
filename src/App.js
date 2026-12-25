@@ -30,6 +30,7 @@ export default function App() {
   const [scanMode, setScanMode] = useState(false);
   const [binMode, setBinMode] = useState(false);
   const [boxMode, setBoxMode] = useState(null); // null | 'find' | 'checkin' | 'move' | 'take' | 'checkout' | 'history'
+  const [boxPart, setBoxPart] = useState(null); // set when an action is opened from a part screen
   const [boxStaff, setBoxStaff] = useState(null); // who has unlocked BoxFinder with their PIN
   const [recent, setRecent] = useState(getRecent);
 
@@ -106,11 +107,12 @@ export default function App() {
       {boxMode ? (
         <BoxFinder
           mode={boxMode}
+          part={boxPart}
           products={products}
           boxList={boxList}
           staff={boxStaff}
           setStaff={setBoxStaff}
-          onBack={() => { setBoxMode(null); window.scrollTo(0, 0); }}
+          onBack={() => { setBoxMode(null); setBoxPart(null); window.scrollTo(0, 0); }}
         />
       ) : binMode ? (
         <BinLookup products={products} onBack={() => setBinMode(false)} />
@@ -123,6 +125,7 @@ export default function App() {
           stockAsAt={stockAsAt}
           bagSize={result ? bagSizes[result.PartID_upper] : null}
           boxList={boxList}
+          onBoxAction={(mode) => { setBoxPart(result.PartID_upper); setBoxMode(mode); window.scrollTo(0, 0); }}
         />
       ) : (
         <div className="home">

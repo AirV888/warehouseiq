@@ -1,13 +1,17 @@
 import React, { useMemo } from 'react';
+import { byReach } from './boxStore';
+import { BoxIcon } from './BoxFinder';
 
-// Where a part's boxes are, shown at the bottom of the part screen. View only.
-const natural = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+// Where a part's boxes are, shown at the bottom of the part screen. The list is view only;
+// the buttons under it open a BoxFinder action for this part.
 
-export default function PartBoxes({ part, boxList }) {
+const ACTIONS = [['take', 'TAKE PIECES'], ['move', 'MOVE'], ['checkout', 'CHECK OUT']];
+
+export default function PartBoxes({ part, boxList, onAction }) {
   const rows = useMemo(() => boxList.inside
     .map((box) => ({ box, line: box.c.find(([p, qty]) => p === part && qty > 0) }))
     .filter((x) => x.line)
-    .sort((a, b) => natural(a.box.r, b.box.r) || natural(a.box.b, b.box.b)), [boxList.inside, part]);
+    .sort((a, b) => byReach(a.box, b.box)), [boxList.inside, part]);
 
   if (!boxList.state && !boxList.failed) return null;
   const pieces = rows.reduce((sum, { line }) => sum + line[1], 0);
@@ -31,7 +35,7 @@ export default function PartBoxes({ part, boxList }) {
           <li key={box.b} className="pb-row">
             <span className="pb-rack">{box.r}</span>
             <span className="pb-info">
-              <strong>{box.p ? `Pallet ${box.p}` : 'No pallet'}</strong>
+              <span className="pb-pallet">{box.p ? `Pallet ${box.p}` : 'No pallet'}</span>
               <span className="pb-code">{box.b}</span>
               {box.c.filter(([, qty]) => qty > 0).length > 1 && <span className="pb-code">Mixed box</span>}
             </span>
@@ -39,6 +43,15 @@ export default function PartBoxes({ part, boxList }) {
           </li>
         ))}
       </ul>
+      {rows.length > 0 && (
+        <div className="pb-actions">
+          {ACTIONS.map(([mode, text]) => (
+            <button key={mode} className={`box-tile box-tile--${mode === 'checkout' ? 'out' : mode}`} onClick={() => onAction(mode)}>
+              <BoxIcon kind={mode} /><span>{text}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

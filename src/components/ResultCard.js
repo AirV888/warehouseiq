@@ -19,7 +19,7 @@ const PLACEHOLDER = (
   </div>
 );
 
-export default function ResultCard({ product, query, notFound, onBack, stockAsAt, bagSize, boxList }) {
+export default function ResultCard({ product, query, notFound, onBack, stockAsAt, bagSize, boxList, onBoxAction }) {
   const [imgError, setImgError] = useState(false);
 
   if (notFound) {
@@ -162,7 +162,7 @@ export default function ResultCard({ product, query, notFound, onBack, stockAsAt
           )}
 
           {/* Where this part's boxes are (view only) */}
-          <PartBoxes part={product.PartID_upper} boxList={boxList} />
+          <PartBoxes part={product.PartID_upper} boxList={boxList} onAction={onBoxAction} />
         </div>
       </div>
     </div>

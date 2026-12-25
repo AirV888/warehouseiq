@@ -12,6 +12,15 @@ export function newState(list, racks) {
   return { boxes, pallets, racks: [...racks], log: [] };
 }
 
+// Easiest to reach first. In rack 1B-06, 1B is the bay and 06 the row; a higher row is higher up.
+// Anything that isn't bay-row (such as upstairs shelves, U7-A-4) goes last.
+const byText = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+const rowOf = (rack) => { const m = /^\d[A-Z]-(\d+)[A-Z]?$/.exec(rack); return m ? Number(m[1]) : Infinity; };
+export function byReach(a, b) {
+  const x = rowOf(a.r); const y = rowOf(b.r);
+  return (x === y ? 0 : x - y) || byText(a.r, b.r) || byText(a.b, b.b);
+}
+
 export const rackOf = (s, box) => (box.p ? s.pallets[box.p] : box.r);
 export const spot = (s, box) => (box.p ? `Pallet ${box.p}, rack ${rackOf(s, box)}` : `Rack ${box.r}, no pallet`);
 export const placeText = (s, place) => (place.type === 'pallet' ? `Pallet ${place.id}, rack ${s.pallets[place.id]}` : `Rack ${place.id}, no pallet`);

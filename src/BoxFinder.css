@@ -17,7 +17,7 @@
 .bf-row { width: 100%; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .bf-row:active, .bf-line:active { border-color: var(--muted); }
 .bf-row .bin-run-bin { min-width: 84px; font-size: 1.3rem; }
-.bf-pallet { display: block; font-weight: 700; }
+.bf-pallet { display: block; font-size: 0.95rem; }
 .bf-code { display: block; font-family: 'Courier New', Courier, monospace; font-size: 0.85rem; color: #A9BBCB; overflow-wrap: anywhere; }
 .bf-pcs { font-size: 0.8rem; color: #A9BBCB; }
 .bf-tag { display: inline-block; margin: 5px 6px 0 0; padding: 1px 9px; border-radius: 999px; background: rgba(96,165,250,0.18); color: #BFDBFE; font-size: 0.8rem; font-weight: 600; }
@@ -79,11 +79,14 @@
 .pb-total { font-weight: 700; font-size: 0.95rem; }
 .pb-none { padding: 8px 0 12px; color: #A9BBCB; font-size: 0.92rem; }
 .pb-list { list-style: none; margin-top: 6px; }
-.pb-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--border); }
+.pb-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
 .pb-list .pb-row:first-child { border-top: 0; }
-.pb-rack { flex: none; min-width: 78px; font-family: 'Courier New', Courier, monospace; font-size: 1.2rem; font-weight: 900; color: #10B981; }
+.pb-rack { flex: none; min-width: 84px; font-family: 'Courier New', Courier, monospace; font-size: 1.35rem; font-weight: 900; color: #10B981; }
 .pb-info { flex: 1; min-width: 0; }
-.pb-info strong { display: block; }
+.pb-pallet { display: block; font-size: 0.95rem; }
 .pb-code { display: block; font-size: 0.85rem; color: #A9BBCB; overflow-wrap: anywhere; }
-.pb-qty { flex: none; font-size: 1.25rem; font-weight: 800; }
+.pb-qty { flex: none; white-space: nowrap; font-size: 1.25rem; font-weight: 800; }
 .pb-qty small { font-size: 0.8rem; font-weight: 500; color: #A9BBCB; }
+.pb-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 12px; }
+.pb-actions .box-tile { min-height: 76px; padding: 4px; font-size: 0.78rem; letter-spacing: 0; }
+.bf-guide { margin-top: 26px; }

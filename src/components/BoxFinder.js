@@ -13,13 +13,13 @@ const checkPin = async (pin) => TEST_STAFF[pin] || null;
 
 const VIEWS = { checkin: CheckIn, move: Move, take: TakePieces, checkout: CheckOut, history: History };
 
-export default function BoxFinder({ mode, onBack, products, boxList, staff, setStaff }) {
+export default function BoxFinder({ mode, part, onBack, products, boxList, staff, setStaff }) {
   const { state, setState, reset, inside, failed, asAt } = boxList;
   const gone = useMemo(() => Object.fromEntries(
     Object.values(state?.boxes || {}).filter((x) => x.st === 'Out').map((x) => [x.b, x.to])
   ), [state]);
 
-  const common = { staff, products, onBack, onLock: () => setStaff(null) };
+  const common = { part, staff, products, onBack, onLock: () => setStaff(null) };
   const View = VIEWS[mode];
   let screen = null;
   if (staff && failed) screen = <Message onBack={onBack} text="The box list didn't load. Check your connection, then go back and try again." />;

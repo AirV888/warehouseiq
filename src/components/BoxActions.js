@@ -141,14 +141,42 @@ function BoxList({ state, codes, onRemove }) {
   );
 }
 
+// Opened from a part screen: shows where that part's boxes are, easiest to reach first.
+function PartGuide({ state, part, skip = [] }) {
+  const rows = store.listInside(state).filter((b) => !skip.includes(b.b) && b.c.some(([p, qty]) => p === part && qty > 0)).sort(store.byReach);
+  if (!rows.length) return null;
+  return (
+    <section className="bf-guide">
+      <p className="bf-label">{part} boxes. Scan the one you’re using.</p>
+      <ul className="pb-list">
+        {rows.map((b) => (
+          <li key={b.b} className="pb-row">
+            <span className="pb-rack">{b.r}</span>
+            <span className="pb-info"><span className="pb-pallet">{b.p ? `Pallet ${b.p}` : 'No pallet'}</span><span className="pb-code">{b.b}</span></span>
+            <span className="pb-qty">{b.c.find(([p]) => p === part)[1]}<small> pcs</small></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// Stops the wrong box being used when the action was opened for one part.
+const mustHold = (box, part) => {
+  if (part && !box.c.some(([p, qty]) => p === part && qty > 0)) {
+    throw new Error(`Wrong box. This one has ${box.c.map(([p]) => p).join(' and ')}, not ${part}.`);
+  }
+  return box;
+};
+
 const Band = ({ tone, big, text }) => <div className={`bf-band bf-band--${tone}`}><strong>{big}</strong><span>{text}</span></div>;
 
-function Done({ tone, big, text, again, onAgain, onBack }) {
+function Done({ tone, big, text, again, onAgain, onBack, part }) {
   return (
     <div>
       <div role="status"><Band tone={tone} big={big} text={text} /></div>
       <button className="search-btn bf-full" onClick={onAgain} autoFocus>{again}</button>
-      <button className="bin-run-open" onClick={onBack}>BACK TO HOME</button>
+      <button className="bin-run-open" onClick={onBack}>{part ? `BACK TO ${part}` : 'BACK TO HOME'}</button>
     </div>
   );
 }
@@ -213,10 +241,10 @@ export function CheckIn({ state, setState, products, staff, onLock, onBack }) {
 }
 
 // ─── Move and Check Out share the scan-into-a-list step ───
-function useBatch({ state, staff, action, attempt, setError }) {
+function useBatch({ state, staff, action, attempt, setError, part }) {
   const [codes, setCodes] = useState([]);
   const add = (raw) => {
-    const box = attempt(() => store.scanFor(state, action, raw, staff));
+    const box = attempt(() => mustHold(store.scanFor(state, action, raw, staff), part));
     if (!box) return;
     if (codes.includes(box.b)) setError('That box is already in this batch.');
     else setCodes([box.b, ...codes]);
@@ -224,10 +252,10 @@ function useBatch({ state, staff, action, attempt, setError }) {
   return { codes, setCodes, add, remove: (code) => setCodes(codes.filter((c) => c !== code)) };
 }
 
-export function Move({ state, setState, staff, onLock, onBack }) {
+export function Move({ part, state, setState, staff, onLock, onBack }) {
   const { error, attempt, run, setError } = useAction({ state, setState, staff });
   const [kind, setKind] = useState('boxes');
-  const batch = useBatch({ state, staff, action: 'move', attempt, setError });
+  const batch = useBatch({ state, staff, action: 'move', attempt, setError, part });
   const [place, setPlace] = useState(null); const [pallet, setPallet] = useState(null); const [rack, setRack] = useState(null);
   const [done, setDone] = useState(null);
   const others = rack ? Object.keys(state.pallets).filter((p) => state.pallets[p] === rack && p !== pallet) : [];
@@ -239,7 +267,7 @@ export function Move({ state, setState, staff, onLock, onBack }) {
   };
   return (
     <Screen title="MOVE" sub="Shift boxes or a whole pallet to a new spot." {...{ staff, onLock, onBack }}>
-      {done ? <Done tone="blue" big={done[0]} text={done[1]} again="MOVE MORE" onAgain={reset} onBack={onBack} /> : (
+      {done ? <Done tone="blue" big={done[0]} text={done[1]} again="MOVE MORE" onAgain={reset} onBack={onBack} part={part} /> : (
         <>
           <Choice options={[['boxes', 'Boxes'], ['pallet', 'Whole pallet']]} value={kind} onChange={(k) => { reset(); setKind(k); }} />
           {kind === 'boxes' ? (
@@ -254,6 +282,7 @@ export function Move({ state, setState, staff, onLock, onBack }) {
                   <button className="search-btn bf-full" disabled={!place} onClick={confirm}>CONFIRM MOVE</button>
                 </>
               )}
+              {part && <PartGuide state={state} part={part} skip={batch.codes} />}
             </>
           ) : (
             <>
@@ -273,14 +302,14 @@ export function Move({ state, setState, staff, onLock, onBack }) {
   );
 }
 
-export function CheckOut({ state, setState, staff, onLock, onBack }) {
+export function CheckOut({ part, state, setState, staff, onLock, onBack }) {
   const { error, attempt, run, setError } = useAction({ state, setState, staff });
-  const batch = useBatch({ state, staff, action: 'checkout', attempt, setError });
+  const batch = useBatch({ state, staff, action: 'checkout', attempt, setError, part });
   const [dest, setDest] = useState(null); const [done, setDone] = useState(null);
   const confirm = () => { if (run(store.checkOut, { codes: batch.codes, dest })) setDone([nBoxes(batch.codes.length), dest === 'Discard' ? 'discarded' : `checked out to ${dest}`]); };
   return (
     <Screen title="CHECK OUT" sub="Whole boxes leaving the warehouse." {...{ staff, onLock, onBack }}>
-      {done ? <Done tone="amber" big={done[0]} text={done[1]} again="CHECK OUT MORE" onAgain={() => { batch.setCodes([]); setDest(null); setDone(null); }} onBack={onBack} /> : (
+      {done ? <Done tone="amber" big={done[0]} text={done[1]} again="CHECK OUT MORE" onAgain={() => { batch.setCodes([]); setDest(null); setDone(null); }} onBack={onBack} part={part} /> : (
         <>
           <ScanBox onScan={batch.add} />
           <ErrorNote text={error} />
@@ -293,6 +322,7 @@ export function CheckOut({ state, setState, staff, onLock, onBack }) {
               <button className="search-btn bf-full" disabled={!dest} onClick={confirm}>CONFIRM CHECK OUT</button>
             </>
           )}
+          {part && <PartGuide state={state} part={part} skip={batch.codes} />}
         </>
       )}
     </Screen>
@@ -300,7 +330,7 @@ export function CheckOut({ state, setState, staff, onLock, onBack }) {
 }
 
 // ─── Take Pieces ──────────────────────────────────────────
-export function TakePieces({ state, setState, products, staff, onLock, onBack }) {
+export function TakePieces({ part: forPart, state, setState, products, staff, onLock, onBack }) {
   const { error, attempt, run, setError } = useAction({ state, setState, staff });
   const [code, setCode] = useState(null); const [part, setPart] = useState(null);
   const [counted, setCounted] = useState(''); const [take, setTake] = useState(''); const [done, setDone] = useState(null);
@@ -310,10 +340,10 @@ export function TakePieces({ state, setState, products, staff, onLock, onBack })
   const left = start - whole(take);
   const choose = (p) => { setPart(p); setCounted(''); setTake(''); setError(''); };
   const onScan = (raw) => {
-    const found = attempt(() => store.scanFor(state, 'take', raw, staff));
+    const found = attempt(() => mustHold(store.scanFor(state, 'take', raw, staff), forPart));
     if (!found) return;
     const live = found.c.filter(([, qty]) => qty > 0);
-    setCode(found.b); choose(live.length === 1 ? live[0][0] : null);
+    setCode(found.b); choose(forPart || (live.length === 1 ? live[0][0] : null));
   };
   const confirm = () => {
     if (!run(store.takePieces, { code, part, take: whole(take), counted: whole(counted) })) return;
@@ -324,8 +354,8 @@ export function TakePieces({ state, setState, products, staff, onLock, onBack })
   const restart = () => { setCode(null); setPart(null); setDone(null); setError(''); };
   return (
     <Screen title="TAKE PIECES" sub="Take some out. The box stays where it is." {...{ staff, onLock, onBack }}>
-      {done ? <Done tone="amber" big={done[0]} text={done[1]} again="ANOTHER BOX" onAgain={restart} onBack={onBack} /> : !box ? (
-        <><ScanBox onScan={onScan} button="NEXT" /><ErrorNote text={error} /></>
+      {done ? <Done tone="amber" big={done[0]} text={done[1]} again="ANOTHER BOX" onAgain={restart} onBack={onBack} part={forPart} /> : !box ? (
+        <><ScanBox onScan={onScan} button="NEXT" /><ErrorNote text={error} />{forPart && <PartGuide state={state} part={forPart} />}</>
       ) : (
         <>
           <div className="bf-panel"><span className="bf-code">{code}</span><strong>{store.spot(state, box)}</strong></div>

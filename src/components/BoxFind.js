@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import BarcodeModal from './BarcodeModal';
+import { byReach } from './boxStore';
 
 // BoxFinder: Find a Box. Reads the audited box list; nothing is written back yet.
 // box = { b: barcode, s: supplier, w: warehouse, p: pallet, r: rack, c: [[partId, qty, audited]] }
@@ -181,7 +182,7 @@ export function FindBox({ boxes, gone = {}, products, staff, onLock, onBack, lis
 
 function PartResult({ part, boxes, product, onBox }) {
   const line = (box) => box.c.find(([p]) => p === part);
-  const sorted = [...boxes].sort((a, b) => natural(a.r, b.r) || natural(a.b, b.b));
+  const sorted = [...boxes].sort(byReach);
   const total = boxes.reduce((sum, box) => sum + line(box)[1], 0);
   return (
     <section>
